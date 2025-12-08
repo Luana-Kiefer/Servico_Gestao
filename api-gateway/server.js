@@ -18,19 +18,16 @@ app.use((req, res, next) => {
     next();
 });
 
-// 1. Rota para GESTÃO (Porta 3000) - CORRIGIDO
-// Remove o prefixo /gestao (ex: /gestao/clientes -> /clientes)
 app.use('/gestao', createProxyMiddleware({
     target: 'http://localhost:3000',
     changeOrigin: true,
-    pathRewrite: { // <--- CORREÇÃO AQUI: Remove o '/gestao'
+    pathRewrite: {
         '^/gestao': '', 
     },
     onError: onErrorHandler 
 }));
 
-// 2. Rota para PLANOS ATIVOS (Porta 3001) - MANTIDO (CORRETO)
-// Remove /planos e envia apenas a sub-rota (ex: /planos/validar -> /validar)
+// 2. Rota para PLANOS ATIVOS (Porta 3001)
 app.use('/planos', createProxyMiddleware({
     target: 'http://localhost:3001',
     changeOrigin: true,
@@ -40,8 +37,7 @@ app.use('/planos', createProxyMiddleware({
     onError: onErrorHandler 
 }));
 
-// 3. Rota para FATURAMENTO (Porta 3002) - MANTIDO (CORRETO)
-// Remove /faturamento e envia apenas a sub-rota
+// 3. Rota para FATURAMENTO (Porta 3002)
 app.use('/faturamento', createProxyMiddleware({
     target: 'http://localhost:3002',
     changeOrigin: true,

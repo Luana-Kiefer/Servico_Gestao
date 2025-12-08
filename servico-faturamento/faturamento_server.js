@@ -2,7 +2,7 @@ const express = require('express');
 const axios = require('axios');
 const app = express();
 const port = 3002; // Porta 3002
-const GESTAO_URL = 'http://localhost:3000/gestao'; // Endereço do Serviço Principal
+const GESTAO_URL = 'http://localhost:3000'; // Endereço do serviço principal
 
 app.use(express.json());
 
@@ -11,7 +11,7 @@ app.use(express.json());
 app.post('/notificar', async (req, res) => {
     const { codAssinatura, valor } = req.body;
 
-    // Objeto que representa a mensagem da fila/notificação
+    // Objeto que representa a mensagem da filaenotificação
     const pagamento = {
         codAss: parseInt(codAssinatura),
         dataPagamento: new Date().toISOString().split('T')[0], // Data de hoje
@@ -21,8 +21,8 @@ app.post('/notificar', async (req, res) => {
     console.log(`[Pagamentos] Simulação de consumo da fila assíncrona para Assinatura: ${codAssinatura}`);
 
     try {
-        // --- Chamada Assíncrona: HTTP POST para o Endpoint interno do Serviço Principal ---
-        // Simula o Microsserviço de Pagamentos registrando o pagamento no Serviço Gestão.
+        // --- Chamada assíncrona: HTTP POST para o end interno do serviço principal ---
+        // Simula o microsserviço de pagamentos registrando o pagamento no serviço gestão.
         await axios.post(`${GESTAO_URL}/processarpagamento`, pagamento);
         
         // Retorno 202 Accepted, indicando que o pedido foi aceito e despachado para processamento (Assíncrono)

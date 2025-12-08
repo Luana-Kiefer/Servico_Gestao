@@ -1,15 +1,12 @@
 const express = require('express');
-const axios = require('axios'); // Necessário para fazer a chamada SÍNCRONA (HTTP)
+const axios = require('axios');
 const app = express();
-const port = 3001; // Porta diferente do Serviço Principal (3000)
+const port = 3001;
 
-// O endereço base do seu Serviço Principal
-const GESTAO_URL = 'http://localhost:3000/gestao'; 
+const GESTAO_URL = 'http://localhost:3000';
 
 app.use(express.json());
 
-// Endpoint: GET /validar/:codCli/:codPlano
-// O Provedor (sistema externo) chama este endpoint
 app.get('/validar/:codCli/:codPlano', async (req, res) => {
     const { codCli, codPlano } = req.params;
 
@@ -18,8 +15,8 @@ app.get('/validar/:codCli/:codPlano', async (req, res) => {
     }
 
     try {
-        // --- Comunicação Síncrona: Chamada REST (HTTP GET) para o Serviço Principal ---
-        // O Serviço Validador DELEGA a checagem de validade para o Serviço Gestão
+        // --- Comunicação Síncrona: Chamada REST (HTTP GET) pro Serviço Principal ---
+        // O Serviço Validador DELEGA a checagem de validade pro Serviço Gestão
         
         const response = await axios.get(`${GESTAO_URL}/checarvalidade/${codCli}/${codPlano}`);
         const assinatura = response.data;

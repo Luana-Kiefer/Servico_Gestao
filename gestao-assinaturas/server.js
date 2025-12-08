@@ -43,8 +43,9 @@ const app = express();
 
 app.use(express.json());
 
-// Monta as rotas do controller em /gestao
-app.use('/gestao', gestaoController.router);
+// Monta as rotas do controller na raiz, pois o Gateway já trata o prefixo /gestao.
+// CORREÇÃO: Removido o '/gestao' daqui para evitar o "Cannot GET /clientes"
+app.use('/', gestaoController.router); 
 
 // Rota raiz breve para healthcheck
 app.get('/', (req, res) => {

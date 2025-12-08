@@ -1,4 +1,3 @@
-// O padrão Repository provê as interfaces para o acesso a dados (Abstração)
 class IAssinaturaRepository {
     constructor() {
         if (new.target === IAssinaturaRepository) {

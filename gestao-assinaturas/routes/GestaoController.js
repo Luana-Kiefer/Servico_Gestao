@@ -8,24 +8,21 @@ class GestaoController {
         atualizarPlanoUC,       
         listarAssinaturasUC,
         checarValidadeUC,
-        processarPagamentoUC // NOVO: Para o Microsserviço Assíncrono
+        processarPagamentoUC
     ) {
         this.listarClientesPlanosUC = listarClientesPlanosUC;
         this.criarAssinaturaUC = criarAssinaturaUC;
         this.atualizarPlanoUC = atualizarPlanoUC;
         this.listarAssinaturasUC = listarAssinaturasUC;
         this.checarValidadeUC = checarValidadeUC;
-        this.processarPagamentoUC = processarPagamentoUC; // Armazenado
+        this.processarPagamentoUC = processarPagamentoUC;
         this.router = router;
 
         this.setupRoutes();
     }
 
     setupRoutes() {
-        // ... [GET /clientes, GET /planos, POST /assinaturas, PATCH /planos/:idPlano] ...
-        // (Omitidos aqui por brevidade, mas devem estar no seu código)
-        
-        // GET /gestao/clientes
+        // GET /clientes
         this.router.get('/clientes', async (req, res) => {
             try {
                 const clientes = await this.listarClientesPlanosUC.listarClientes();
@@ -35,7 +32,7 @@ class GestaoController {
             }
         });
 
-        // GET /gestao/planos
+        // GET /planos
         this.router.get('/planos', async (req, res) => {
             try {
                 const planos = await this.listarClientesPlanosUC.listarPlanos();
@@ -45,7 +42,7 @@ class GestaoController {
             }
         });
 
-        // POST /gestao/assinaturas
+        // POST /assinaturas
         this.router.post('/assinaturas', async (req, res) => {
             try {
                 const novaAssinatura = await this.criarAssinaturaUC.executar(req.body);
@@ -55,7 +52,7 @@ class GestaoController {
             }
         });
 
-        // PATCH /gestao/planos/:idPlano
+        // PATCH /planos/:idPlano
         this.router.patch('/planos/:idPlano', async (req, res) => {
             try {
                 const idPlano = parseInt(req.params.idPlano);
@@ -72,7 +69,7 @@ class GestaoController {
             }
         });
 
-        // GET /gestao/assinaturas/{tipo} (TODOS, ATIVOS, CANCELADOS)
+        // GET /assinaturas/{tipo} (TODOS, ATIVOS, CANCELADOS)
         this.router.get('/assinaturas/:tipo', async (req, res) => {
             try {
                 const tipo = req.params.tipo.toUpperCase();
@@ -83,7 +80,7 @@ class GestaoController {
             }
         });
 
-        // GET /gestao/assinaturascliente/:codcli
+        // GET /assinaturascliente/:codcli
         this.router.get('/assinaturascliente/:codcli', async (req, res) => {
             try {
                 const codCli = parseInt(req.params.codcli);
@@ -94,7 +91,7 @@ class GestaoController {
             }
         });
 
-        // GET /gestao/assinaturasplano/:codplano
+        // GET /assinaturasplano/:codplano
         this.router.get('/assinaturasplano/:codplano', async (req, res) => {
             try {
                 const codPlano = parseInt(req.params.codplano);
@@ -126,10 +123,8 @@ class GestaoController {
             try {
                 const { codAss, dataPagamento, valorPago } = req.body;
                 
-                // Delega a lógica de processamento de pagamento assíncrono para o Use Case
                 const resultado = await this.processarPagamentoUC.executar(codAss, dataPagamento, valorPago);
                 
-                // Retorna 202 Accepted, indicando que o pedido foi aceito para processamento em background (Assíncrono)
                 res.status(202).json({ mensagem: 'Pagamento recebido e processado.', assinatura: resultado.codigo }); 
 
             } catch (error) {

@@ -1,5 +1,3 @@
-// infra/repositories/orm/AssinaturaRepositoryORM.js
-
 const IAssinaturaRepository = require('../interfaces/IAssinaturaRepository');
 const Assinatura = require('../../../domain/entities/Assinatura');
 const DBConnector = require('../DBConnector'); 
@@ -10,24 +8,20 @@ class AssinaturaRepositoryORM extends IAssinaturaRepository {
         console.log("--- Repositório ORM (PostgreSQL/Neon) Ativo. ---");
     }
 
-    // --- Métodos Auxiliares ---
-    
-    // CORREÇÃO CRÍTICA: Mapeia as colunas em minúsculas (DB) para o CamelCase (Entidade JS)
     _hidratarAssinatura(dados) {
         if (!dados || dados.length === 0) return null;
         return new Assinatura(
             dados.codigo, 
-            dados.codplano,   // Espera nome minúsculo do DB
-            dados.codcli,     // Espera nome minúsculo do DB
-            dados.iniciofidelidade, 
-            dados.fimfidelidade,
-            dados.dataultimopagamento, // Espera nome minúsculo do DB
-            dados.custofinal,        // Espera nome minúsculo do DB
+            dados.codPlano || dados.codplano,   
+            dados.codCli || dados.codcli,     
+            dados.inicioFidelidade || dados.iniciofidelidade, 
+            dados.fimFidelidade || dados.fimfidelidade,
+            dados.dataUltimoPagamento || dados.dataultimopagamento, 
+            dados.custoFinal || dados.custofinal,        
             dados.descricao
         );
     }
     
-    // Função para encapsular a lógica de conexão/consulta/erro
     async _query(sql, values = []) {
         let client;
         try {
@@ -41,7 +35,7 @@ class AssinaturaRepositoryORM extends IAssinaturaRepository {
             return results.rows; 
         } catch (error) {
             console.error("ERRO DE DB NA CONSULTA:", error.message);
-            // ESTE É O ERRO: Falha na consulta SQL devido ao nome da coluna
+            // Relança o erro para ser tratado como 500 no Controller
             throw new Error(`Falha na operação de persistência: ${error.message}`); 
         } finally {
             if (client) client.end();
@@ -49,20 +43,18 @@ class AssinaturaRepositoryORM extends IAssinaturaRepository {
     }
 
     // ---------------------------------------------------------------------
-    // Implementação da Interface IAssinaturaRepository (Lógica SQL Corrigida)
+    // Implementação da Interface IAssinaturaRepository
     // ---------------------------------------------------------------------
 
-    // Chamado pelo GET /gestao/clientes
     async buscarTodosClientes() {
-        // SQL: Assume colunas em minúsculas
-        const sql = 'SELECT codigo, nome, email FROM cliente'; 
+        // CORREÇÃO: Aspas duplas para forçar CamelCase ou minúsculo no PostgreSQL
+        const sql = 'SELECT "codigo", "nome", "email" FROM "cliente"'; 
         return await this._query(sql); 
     }
     
-    // CORREÇÃO CRÍTICA: Busca por Cliente/Plano
     async buscarPorCliente(codCli) {
-        // SQL: Usamos a coluna 'codcli' (minúscula)
-        const sql = 'SELECT * FROM "assinatura" WHERE codcli = $1'; 
+        // CORREÇÃO: Aspas duplas na coluna "codCli"
+        const sql = 'SELECT * FROM "assinatura" WHERE "codCli" = $1'; 
         const results = await this._query(sql, [codCli]);
         return results.map(this._hidratarAssinatura); 
     }
@@ -74,30 +66,28 @@ class AssinaturaRepositoryORM extends IAssinaturaRepository {
     } 
 
     async buscarPorCodigo(codAss) { 
-        const sql = 'SELECT * FROM "assinatura" WHERE codigo = $1';
+        const sql = 'SELECT * FROM "assinatura" WHERE "codigo" = $1';
         const results = await this._query(sql, [codAss]);
-        return results.map(this._hidratarAssinatura); 
+        if (results.length === 0) return null;
+        return this._hidratarAssinatura(results[0]); 
     }
 
     async registrarPagamento(codAss, dataPagamento, valorPago) {
-        // SQL: Colunas de atualização em minúsculo
-        const sql = 'UPDATE "assinatura" SET dataultimopagamento = $1, custofinal = custofinal + $2 WHERE codigo = $3';
+        const sql = 'UPDATE "assinatura" SET "dataUltimoPagamento" = $1, "custoFinal" = "custoFinal" + $2 WHERE "codigo" = $3';
         await this._query(sql, [dataPagamento, valorPago, codAss]);
         
-        const assinatura = await this.buscarPorCodigo(codAss);
-        return assinatura[0]; 
+        const assinatura = await this.buscarPorCodigo(codAss); 
+        return assinatura; 
     }
 
-    // PATCH /gestao/planos/:idPlano
     async atualizarCustoPlano(idPlano, novoCusto, dataModificacao) {
         const id = parseInt(idPlano);
         const custo = parseFloat(novoCusto);
 
-        // SQL: Colunas de atualização em minúsculo
-        const sqlUpdate = 'UPDATE "plano" SET "custoMensal" = $1, data = $2 WHERE "codigo" = $3';
+        const sqlUpdate = 'UPDATE "plano" SET "custoMensal" = $1, "data" = $2 WHERE "codigo" = $3';
         await this._query(sqlUpdate, [custo, dataModificacao, id]);
 
-        const sqlSelect = 'SELECT codigo, nome, "custoMensal", data, descricao FROM "plano" WHERE "codigo" = $1';
+        const sqlSelect = 'SELECT "codigo", "nome", "custoMensal", "data", "descricao" FROM "plano" WHERE "codigo" = $1';
         const results = await this._query(sqlSelect, [id]);
 
         if (results.length > 0) {
@@ -107,12 +97,12 @@ class AssinaturaRepositoryORM extends IAssinaturaRepository {
     }
     
     async buscarTodosPlanos() { 
-        const sql = 'SELECT codigo, nome, "custoMensal", data, descricao FROM "plano"';
+        const sql = 'SELECT "codigo", "nome", "custoMensal", "data", "descricao" FROM "plano"';
         return await this._query(sql); 
     }
     
-    async buscarPorPlano(codPlano) { return []; } 
     async criar(assinaturaData) { return this._hidratarAssinatura(assinaturaData); }
+    async buscarPorPlano(codPlano) { return []; } 
 }
 
 module.exports = AssinaturaRepositoryORM;

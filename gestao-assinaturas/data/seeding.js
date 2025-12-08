@@ -1,7 +1,6 @@
-// Simula a geração de IDs auto-incrementáveis para Assinaturas
 let proximoCodigoAssinatura = 1001;
 
-// --- DADOS DE CLIENTES (Mínimo 10) ---
+// --- DADOS DE CLIENTES ---
 const clientes = [
     { codigo: 101, nome: "Ana Silva", email: "ana@exemplo.com" },
     { codigo: 102, nome: "Bruno Costa", email: "bruno@exemplo.com" },
@@ -15,7 +14,7 @@ const clientes = [
     { codigo: 110, nome: "Julio Alves", email: "julio@exemplo.com" },
 ];
 
-// --- DADOS DE PLANOS (Mínimo 5) ---
+// --- DADOS DE PLANOS ---
 const planos = [
     { codigo: 1, nome: "Plano Básico", custoMensal: 49.90, data: "2024-01-01", descricao: "Internet Móvel 5GB" },
     { codigo: 2, nome: "Plano Standard", custoMensal: 79.90, data: "2024-02-15", descricao: "Internet Fibra 300MB" },
@@ -24,7 +23,7 @@ const planos = [
     { codigo: 5, nome: "Plano Light", custoMensal: 29.90, data: "2024-05-01", descricao: "Internet 100MB Básico" },
 ];
 
-// --- DADOS DE ASSINATURAS (Mínimo 5) ---
+// --- DADOS DE ASSINATURAS ---
 const assinaturas = [
     // ATIVA (fim no futuro, último pagamento recente)
     { 
